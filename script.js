@@ -71,6 +71,21 @@ class GrassEater extends Creature {
     }
 
     move (){
+    let grassPlaces = [];
+
+    for (let r = 1; r <= 4; r++){
+        grassPlaces = this.getNearbyCells(1, r);
+
+        if (grassPlaces.length > 0) break;
+    }
+
+    if (grassPlaces.length > 0){
+        let index = floor(random(grassPlaces.length));
+        let newY = grassPlaces[index][0];
+        let newX = grassPlaces[index][1];
+
+        this.eatGrassAt(newY, newX);
+    }else{
         let places = this.getNearbyCells(0);
         if (places.length >= 1){
             let index = floor(random(0, places.length));
@@ -82,6 +97,7 @@ class GrassEater extends Creature {
             
             this.y = newY
             this.x = newX
+            }
         }
     }
 
