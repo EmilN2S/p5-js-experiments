@@ -1,14 +1,25 @@
 <!DOCTYPE html>
-<html lang="">
-  <head>
-    <meta charset="utf-8">
-    <title></title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
-  </head>
-  <body style="background-color: gray;">
-    <header></header>
-    <main></main>
-    <footer></footer>
-    <script src="script.js"></script>
-  </body>
+<html>
+
+<head>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+</head>
+
+<body style="background-color: rgb(67, 60, 60);">
+   <button onclick="sendBomb()">Send bomb</button>
+   <button onclick="callLightning()">Call lightning</button>
+   <button onclick="spawnGrass()">Spawn grass</button>
+   <button onclick="spawnGrassEater()">Spawn grass eater</button>
+   <button onclick="spawnPredator()">Spawn predator</button>
+   <button onclick="spawnPredatorHunter()">Spawn predator hunter</button>
+
+   <script src="grass.js"></script>
+   <script src="grassEater.js"></script>
+   <script src="predator.js"></script>
+   <script src="predatorHunter.js"></script>
+   <script src="bomb.js"></script>
+   <script src="lightning.js"></script>
+   <script src="script.js"></script>
+</body>
+
 </html>

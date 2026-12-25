@@ -1,242 +1,176 @@
-const MATRIX_SIZE = 40
-const CELL_SIZE = 15
-let creatures = []
-
-function createMatrix(y_length, x_length){
+function matrixGenerator(matrixSize, grassCount, grassEaterCount, predatorCount, predatorHunterCount) {
     let matrix = [];
-    for(let y = 0; y < y_length; y++){
+    for (let y = 0; y < matrixSize; y++) {
         matrix.push([]);
-        for(let x = 0; x < x_length; x++){
+        for (let x = 0; x < matrixSize; x++) {
             matrix[y].push(0);
         }
     }
+
+    for (let i = 0; i < grassCount; i++) {
+        let x = Math.floor(Math.random() * matrixSize)
+        let y = Math.floor(Math.random() * matrixSize)
+
+        if (matrix[y][x] == 0) {
+            matrix[y][x] = Grass.value
+        }
+    }
+
+    for (let i = 0; i < grassEaterCount; i++) {
+        let x = Math.floor(Math.random() * matrixSize)
+        let y = Math.floor(Math.random() * matrixSize)
+
+        if (matrix[y][x] == 0) {
+            matrix[y][x] = GrassEater.value
+        }
+    }
+
+    for (let i = 0; i < predatorCount; i++) {
+        let x = Math.floor(Math.random() * matrixSize)
+        let y = Math.floor(Math.random() * matrixSize)
+
+        if (matrix[y][x] == 0) {
+            matrix[y][x] = Predator.value
+        }
+    }
+
+    for (let i = 0; i < predatorHunterCount; i++) {
+        let x = Math.floor(Math.random() * matrixSize)
+        let y = Math.floor(Math.random() * matrixSize)
+
+        if (matrix[y][x] == 0) {
+            matrix[y][x] = PredatorHunter.value
+        }
+    }
+
     return matrix
 }
 
-let matrix = createMatrix(MATRIX_SIZE, MATRIX_SIZE)
+const side = 15
+const matrixSize = 40
+let matrix = matrixGenerator(matrixSize, 100, 25, 14, 8)
 
-class Creature {
-  constructor(y, x, matrixValue) {
-    this.y = y;
-    this.x = x;
-    this.matrixValue = matrixValue
-    this.alive = true
-  }
-  
-  getNearbyCells (matrixValue){
-    let foundCells = [];
-    for(let y = this.y - 1; y <= this.y + 1; y++){
-        for(let x = this.x - 1; x <= this.x + 1; x++){
-            if (x >= 0 && y >= 0 && x < MATRIX_SIZE && y < MATRIX_SIZE ){
-                if (x == this.x && y == this.y) continue;
-                if (matrixValue == matrix[y][x]){
-                    foundCells.push([y, x]);
-                }
+let grassArr = []
+let grassEaterArr = []
+let predatorArr = []
+let predatorHunterArr = []
+let bombArr = []
+let lightningArr = []
+
+function sendBomb() {
+    Bomb.create();
+}
+
+function callLightning() {
+    Lightning.create()
+}
+
+function spawnGrass() {
+    Grass.create()
+}
+
+function spawnGrassEater() {
+    GrassEater.create()
+}
+
+function spawnPredator() {
+    Predator.create()
+}
+
+function spawnPredatorHunter() {
+    PredatorHunter.create()
+}
+
+function destroyEntity(x, y) {
+    let allArrays = [
+        grassArr,
+        grassEaterArr,
+        predatorArr,
+        predatorHunterArr,
+        bombArr,
+        lightningArr
+    ];
+
+    for (let arr of allArrays) {
+        for (let i = arr.length - 1; i >= 0; i--) {
+            if (arr[i].x == x && arr[i].y == y) {
+                arr.splice(i, 1);
+                break;
             }
         }
     }
-    return foundCells
-  }
-
-  die () {
-    this.alive = false;
-    matrix[this.y][this.x] = 0;
-  }
 }
 
-class Grass extends Creature {
-    constructor(y, x){
-        super(y, x, 1)
-    }
+function setup() {
+    frameRate(10)
+    createCanvas(matrix[0].length * side, matrix.length * side)
 
-    grow (){
-        let places = this.getNearbyCells(0)
-        if (places.length >= 1){
-            let index = floor(random(0, places.length))
-            spawn(1, places[index][0], places[index][1])
-        }
-    }
+    for (let y = 0; y < matrix.length; y++) {
+        for (let x = 0; x < matrix[y].length; x++) {
+            if (matrix[y][x] == Grass.value) {
+                let grass = new Grass(x, y);
+                grassArr.push(grass)
 
-    act (){
-        if (frameCount % 5 == 0){
-            this.grow()
-        }
-    }
-}
+            } else if (matrix[y][x] == GrassEater.value) {
+                let grEat = new GrassEater(x, y);
+                grassEaterArr.push(grEat)
 
-class GrassEater extends Creature {
-    constructor(y, x){
-        super(y, x, 2)
-        this.energy = 5
-    }
+            } else if (matrix[y][x] == Predator.value) {
+                let predator = new Predator(x, y);
+                predatorArr.push(predator)
 
-    move (){
-    let grassPlaces = [];
-
-    for (let r = 1; r <= 4; r++){
-        grassPlaces = this.getNearbyCells(1, r);
-
-        if (grassPlaces.length > 0) break;
-    }
-
-    if (grassPlaces.length > 0){
-        let index = floor(random(grassPlaces.length));
-        let newY = grassPlaces[index][0];
-        let newX = grassPlaces[index][1];
-
-        this.eatGrassAt(newY, newX);
-    }else{
-        let places = this.getNearbyCells(0);
-        if (places.length >= 1){
-            let index = floor(random(0, places.length));
-            let newY = places[index][0]
-            let newX = places[index][1]
-            
-            matrix[this.y][this.x] = 0;
-            matrix[newY][newX] = this.matrixValue
-            
-            this.y = newY
-            this.x = newX
+            } else if (matrix[y][x] == PredatorHunter.value) {
+                let predatorHunter = new PredatorHunter(x, y);
+                predatorHunterArr.push(predatorHunter)
             }
         }
     }
-
-    eatGrass (){
-        let grass_places = this.getNearbyCells(1);
-        if (grass_places.length >= 1){
-            let index = floor(random(0, grass_places.length));
-            let newY = grass_places[index][0]
-            let newX = grass_places[index][1]
-            
-            let cell = findCreature(newY, newX)
-            if (cell != -1){
-                creatures[cell].die()
-            }
-
-            matrix[this.y][this.x] = 0;
-            matrix[newY][newX] = this.matrixValue
-
-            this.y = newY
-            this.x = newX
-        }
-    }
-
-    multiply (){
-        let places = this.getNearbyCells(0);
-
-        if (places.length >= 1){
-            let chance = Math.random()
-
-            if (chance < 0.2){
-                let index = floor(random(0, places.length));
-                let y = places[index][0]
-                let x = places[index][1]
-
-                spawn(2, y, x)
-                this.energy -= 3
-            }
-        }
-    }
-
-    act (){
-        if (this.energy <= 0){
-            this.die()
-        }else {
-            let grass_places = this.getNearbyCells(1);
-
-            if (grass_places.length >= 1){
-                this.eatGrass()
-                this.energy++
-            }else{
-                this.move()
-                this.energy--
-            }
-
-            if (this.energy >= 10){
-                this.multiply()
-            }
-        }
-    }
-    
 }
 
-function spawn(matrixValue, y, x){  
-    if (matrixValue == 1){
-        matrix[y][x] = matrixValue;
-        creatures.push(new Grass(y, x))
-    }else if (matrixValue == 2){
-        matrix[y][x] = matrixValue;
-        creatures.push(new GrassEater(y, x))
-    }
-}
-
-function findCreature (y, x){
-    for (let i = 0; i < creatures.length; i++){
-        if (creatures[i].y == y && creatures[i].x == x && creatures[i].alive == true){
-            return i
-        }
-    }
-    return -1
-}
-
-function populateWorld(matrixValue, count){
-    let placed = 0;
-    while (placed < count){
-        let y = floor(random(MATRIX_SIZE));
-        let x = floor(random(MATRIX_SIZE));
-        if (matrix[y][x] == 0) {
-            spawn(matrixValue, y, x);
-            placed++
-        }
-    }
-}
-
-function step(){
-    let current_length = creatures.length
-    for (let i = 0; i < current_length; i++){
-        if (creatures[i].alive == true){
-            creatures[i].act()
-        }
-    }
-    for (let i = creatures.length - 1; i >= 0; i--){
-        if (creatures[i].alive == false){
-            creatures.splice(i, 1)
-        }
-    }
-}
-
-function setup(){
-    createCanvas(matrix[0].length * CELL_SIZE, matrix.length * CELL_SIZE)
-    background("#32394a")
-    frameRate(5)
-    
-    populateWorld(1, 300); // grass
-    populateWorld(2, 5); // grass eater
-}
-
-function draw(){
-    for(let y = 0; y < matrix.length; y++){
-        for(let x = 0; x < matrix[y].length; x++){
-            if (matrix[y][x] == 1){
+function draw() {
+    for (let y = 0; y < matrix.length; y++) {
+        for (let x = 0; x < matrix[y].length; x++) {
+            if (matrix[y][x] == Grass.value) {
                 fill("green")
-            }else if (matrix[y][x] == 2) {
+            } else if (matrix[y][x] == GrassEater.value) {
                 fill("yellow")
-            }else {
-                fill("#dddddd");
+            } else if (matrix[y][x] == Predator.value) {
+                fill("red")
+            } else if (matrix[y][x] == PredatorHunter.value) {
+                fill("blue")
+            } else if (matrix[y][x] == Bomb.value) {
+                fill("black")
+            } else if (matrix[y][x] == Lightning.value) {
+                fill("cyan");
+            } else {
+                fill("#828181");
             }
-            rect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-        }
-    } 
-    step()
 
-    let count = 0
-    for (let i = 0; i < creatures.length; i++){
-        if (creatures[i].matrixValue == 1 && creatures[i].alive){
-            count++
+            rect(x * side, y * side, side, side);
         }
     }
 
-    if (count <= 30){
-        populateWorld(1, 5)
+    for (let i = grassEaterArr.length - 1; i >= 0; i--) {
+        grassEaterArr[i].eat()
+    }
+
+    for (let i = predatorArr.length - 1; i >= 0; i--) {
+        predatorArr[i].eat()
+    }
+
+    for (let i = predatorHunterArr.length - 1; i >= 0; i--) {
+        predatorHunterArr[i].eat()
+    }
+
+    for (let i = bombArr.length - 1; i >= 0; i--) {
+        bombArr[i].boom();
+    }
+
+    for (let i = lightningArr.length - 1; i >= 0; i--) {
+        lightningArr[i].boom();
+    }
+
+    for (let i = grassArr.length - 1; i >= 0; i--) {
+        grassArr[i].mul()
     }
 }
