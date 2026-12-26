@@ -56,6 +56,7 @@ let predatorArr = []
 let predatorHunterArr = []
 let bombArr = []
 let lightningArr = []
+let virusArr = []
 
 function sendBomb() {
     Bomb.create();
@@ -81,6 +82,10 @@ function spawnPredatorHunter() {
     PredatorHunter.create()
 }
 
+function spawnVirus() {
+    Virus.create()
+}
+
 function destroyEntity(x, y) {
     let allArrays = [
         grassArr,
@@ -103,7 +108,8 @@ function destroyEntity(x, y) {
 
 function setup() {
     frameRate(10)
-    createCanvas(matrix[0].length * side, matrix.length * side)
+    let canvas = createCanvas(matrixSize * side, matrixSize * side);
+    canvas.parent("game");
 
     for (let y = 0; y < matrix.length; y++) {
         for (let x = 0; x < matrix[y].length; x++) {
@@ -142,6 +148,8 @@ function draw() {
                 fill("black")
             } else if (matrix[y][x] == Lightning.value) {
                 fill("cyan");
+            } else if (matrix[y][x] == Virus.value) {
+                fill("#2c0909");
             } else {
                 fill("#828181");
             }
@@ -168,6 +176,10 @@ function draw() {
 
     for (let i = lightningArr.length - 1; i >= 0; i--) {
         lightningArr[i].boom();
+    }
+
+    for (let i = virusArr.length - 1; i >= 0; i--) {
+        virusArr[i].boom();
     }
 
     for (let i = grassArr.length - 1; i >= 0; i--) {

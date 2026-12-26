@@ -1,0 +1,32 @@
+body {
+    margin: 0;
+    padding: 15px;
+    background-color: #292929;
+    font-family: Arial, sans-serif;
+    color: #eeeeee;
+}
+
+#game {
+    width: fit-content;
+}
+
+#controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+}
+
+button {
+    padding: 7px 11px;
+    border: 1px solid #505050;
+    border-radius: 3px;
+    background-color: #383838;
+    color: #eeeeee;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #484848;
+}
